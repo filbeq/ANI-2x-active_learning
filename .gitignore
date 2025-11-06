@@ -1,0 +1,5 @@
+*
+!*.py
+!src/
+!.gitignore
+!README.md
