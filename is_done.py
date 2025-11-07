@@ -40,6 +40,29 @@ def analyze_log(log_path, scripts_dir):
 
     return results
 
+def check_dyn_and_calcs(round_dir):
+    
+    issues = []
+
+    dyn_path = os.path.join(round_dir, 'dyn', 'prod.nc')
+    if not os.path.exists(dyn_path):
+        issues.append('ML dyn not completed (prod.nc missing)')
+
+    for subset in ['train', 'test']:
+        subset_dir = os.path.join(round_dir, 'calcs', subset)
+        if os.path.isdir(subset_dir):
+            mel_files = [f for f in os.listdir(subset_dir) if f.endswith(".mel")]
+            log_files = [f for f in os.listdir(subset_dir) if f.endswith(".log")]
+            if len(mel_files) != len(log_files):
+                issues.append(
+                    f'QM calcs ({subset}) not completed'
+                    f'({len(mel_files)}/{len(log_files)} file .mel)'
+                )
+        else:
+            issues.append(f'Folder calcs/{subset} not found')
+
+    return issues
+
 
 if __name__ == '__main__':
     base_dir = os.getcwd()
@@ -51,8 +74,10 @@ if __name__ == '__main__':
 
     all_scripts_dir = base_dir
     for rd in round_dirs:
+        round_path = os.path.join(base_dir, rd)
         log_path = os.path.join(base_dir, rd, 'execution.log')
         results = analyze_log(log_path, all_scripts_dir)
+        checks = check_dyn_and_calcs(round_path)
 
         print(f'\n --- {rd} ---')
         if results is None:
@@ -60,8 +85,12 @@ if __name__ == '__main__':
             continue
 
         for script, status in results:
-            print(f" {script:30} {status}")
-        
+            print(f' {script:30} {status}')
+       
         print('')
 
+        if checks:
+            for msg in checks:
+                print('', msg)
 
+        print('')
