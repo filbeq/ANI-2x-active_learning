@@ -325,8 +325,6 @@ def EvaluateWithEnsemble(
         model.load_state_dict(state_dict)
         model.eval()
 
-        coordinates = coordinates.to(next(model.parameters()).device).to(dtype=torch.float32)
-
         energy = model((species_indices, coordinates)).energies.to(dtype=torch.float32)
         forces = -torch.autograd.grad(
             energy.sum(),

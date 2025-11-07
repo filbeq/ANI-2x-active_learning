@@ -58,7 +58,7 @@ atnums                  = np.load(atnums_path)
 # Run QbC selection
 print(f'Selecting train candidates with QbC using model params from {model_params_path} ...')
 new_training_points = QbcSelector(
-        train_candidates_coords=train_candidates_coords,
+        train_candidates_coords=train_candidates_coords.astype(np.float32),
         atnums=atnums,
         model_params_path=model_params_path,
         device=device,
