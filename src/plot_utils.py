@@ -48,9 +48,9 @@ def energy_scatter(
         ax.set_ylim(min_ax, max_ax)
         ax.set_aspect('equal', adjustable='box')
         ax.grid(True, linestyle=':', linewidth=0.7, alpha=0.7)
-        ax.set_xlabel('Reference energy (kcal/mol)', fontsize=12)
+        ax.set_xlabel('Reference energy (kcal/mol)', fontsize=10)
         if i == 0:
-            ax.set_ylabel('Predicted energy (kcal/mol)', fontsize=12)
+            ax.set_ylabel('Predicted energy (kcal/mol)', fontsize=10)
         ax.set_title(title, fontsize=13)
 
         ax.plot(
@@ -100,7 +100,7 @@ def learning_curve(rmse_train, rmse_test, udm, save_path):
     else:
         ylabel = 'RMSE'
     
-    fig, axes = plt.subplots(1, 2, figsize=(8, 4),
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4),
                              sharex=True,
                              constrained_layout=True)
 
@@ -131,6 +131,8 @@ def plot_forces_CO(target, prediction, total_rmse, save_path):
         y=1.02
     )
 
+    colors = plt.get_cmap('rainbow')(np.linspace(0,1,3))
+
     for i in range(0,42):
         x_min, x_max=np.min(target[:,i,:]), np.max(target[:,i,:])
         y_min, y_max=np.min(prediction[:,i,:]), np.max(prediction[:,i,:])
@@ -152,7 +154,7 @@ def plot_forces_CO(target, prediction, total_rmse, save_path):
 
         for j in range(0,3):
             axes[i].scatter(target[:,i,j],prediction[:,i,j],alpha=0.6,s=40,
-                           rasterized=True)
+                           rasterized=True, color=colors[j])
 
         rmse = root_mean_squared_error(target[:,i,:].reshape(-1,),prediction[:,i,:].reshape(-1,))
 
@@ -196,6 +198,8 @@ def plot_forces_H(target, prediction, total_rmse, save_path):
         y=1.02
     ) 
 
+    colors = plt.get_cmap('rainbow')(np.linspace(0,1,3))
+
     for i in range(0,56):
         x_min, x_max=np.min(target[:,i+42,:]), np.max(target[:,i+42,:])
         y_min, y_max=np.min(prediction[:,i+42,:]), np.max(prediction[:,i+42,:])
@@ -216,7 +220,7 @@ def plot_forces_H(target, prediction, total_rmse, save_path):
 
         for j in range(0,3):
             axes[i].scatter(target[:,i+42,j],prediction[:,i+42,j],alpha=0.6,s=40,
-                           rasterized=True)
+                           rasterized=True, color=colors[j])
 
         rmse = root_mean_squared_error(target[:,i+42,:].reshape(-1,),prediction[:,i+42,:].reshape(-1,))
 
