@@ -236,7 +236,9 @@ def EvaluateWithEnsemble(
         model_params_path, 
         device,
         return_individual=False,
-        required_models = None
+        required_models = None,
+        batched=False,
+        batch_size=32
 ):
     """
     Evaluate molecular geometries using an ensemble of fine-tuned ANI2x models
@@ -258,6 +260,14 @@ def EvaluateWithEnsemble(
         Device on which to run the computations, either `'cpu'` or `'cuda'`.
     return_individual : bool, optional
         If True, return also the individual model predictions (default: False).
+    required_models : list of int, optional
+        List of model indices to use from the ensemble. If None, all models
+        are used (default: None).
+    batched : bool, optional
+        If True, process the input data in batches to reduce memory usage
+        (default: False).
+    batch_size : int, optional
+        Batch size to use if `batched` is True (default: 32).
 
     Returns
     -------
@@ -288,14 +298,8 @@ def EvaluateWithEnsemble(
     else:
         model_idxs = required_models
     
-        
-    coordinates = torch.tensor(
-        np_coordinates,
-        #dtype=torch.float64, 
-        requires_grad=True, 
-        device=device
-    )
-    
+    N = np_coordinates.shape[0]
+
     species = torch.tensor(
         np_atomic_numbers,
         dtype=torch.int32
@@ -305,18 +309,12 @@ def EvaluateWithEnsemble(
         [Z_to_idx[int(z)] for z in species],
         dtype=torch.long
     )
-    
-    species_indices = (
-        species_indices
-        .unsqueeze(0)
-        .repeat(np_coordinates.shape[0], 1)
-        .to(device)
-    )
+    species_indices = species_indices.unsqueeze(0).repeat(1, 1)
 
 
     all_energies, all_forces = [], []
     base_model = torchani.models.ANI2x().to(device)
-    for i in tqdm(model_idxs, desc="Evaluating ensamble"):
+    for i in model_idxs: #tqdm(model_idxs, desc="Evaluating ensamble"):
         model = base_model[i]#.to(torch.double)
         state_dict = torch.load(
             f'{model_params_path}/model{i}_params.pt',
@@ -325,11 +323,53 @@ def EvaluateWithEnsemble(
         model.load_state_dict(state_dict)
         model.eval()
 
-        energy = model((species_indices, coordinates)).energies.to(dtype=torch.float32)
-        forces = -torch.autograd.grad(
-            energy.sum(),
-            coordinates,
-            create_graph=False)[0]
+        energies_model=[]
+        forces_model=[]
+        if batched:
+            for start in tqdm(range(0, N, batch_size)):
+                
+                end = min(start + batch_size, N)
+
+                # print(f'Processing batch: {start} to {end} / {N}')
+
+                coords_batch = torch.tensor(
+                    np_coordinates[start:end], 
+                    requires_grad=True, 
+                    device=device
+                )
+
+                species_batch = species_indices.repeat(end-start, 1).to(device)
+
+                energy = model((species_batch, coords_batch)).energies
+                forces = -torch.autograd.grad(
+                    energy.sum(),
+                    coords_batch,
+                    create_graph=False)[0]
+
+                energies_model.append(energy.to(dtype=torch.float32))
+                forces_model  .append(forces)
+
+            energy = torch.cat(energies_model, dim=0)
+            forces = torch.cat(forces_model, dim=0)
+        
+        else:
+            
+            coords = torch.tensor(
+                np_coordinates,
+                #dtype=torch.float64, 
+                requires_grad=True, 
+                device=device
+            )
+
+            species_batch = species_indices.repeat(N, 1).to(device)
+
+            energy = model((species_batch, coords)).energies
+            forces = -torch.autograd.grad(
+                energy.sum(),
+                coords,
+                create_graph=False)[0]
+
+            energy = energy.to(dtype=torch.float32)
         
         all_energies .append(energy)
         all_forces   .append(forces)
@@ -403,7 +443,8 @@ def QbcSelector(
             np_coordinates=train_candidates_coords,
             np_atomic_numbers=atnums,
             model_params_path=model_params_path,
-            device=device
+            device=device,
+            batched=True
             )
     
     # Get geometries with largest uncertainities 

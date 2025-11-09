@@ -121,7 +121,8 @@ mean_e_train, std_e_train, mean_f_train, std_f_train, ind_e_train, ind_f_train =
                                         model_params_path=model_params_path,
                                         device=device,
                                         return_individual=True,
-                                        required_models=[0]
+                                        required_models=[0],
+                                        batched=True
                                         )
 if debug:
     print('[DEBUG] Train:')
@@ -142,7 +143,8 @@ mean_e_test, std_e_test, mean_f_test, std_f_test, ind_e_test, ind_f_test = Evalu
                                         model_params_path=model_params_path,
                                         device=device,
                                         return_individual=True,
-                                        required_models=[0]
+                                        required_models=[0],
+                                        batched=True
                                         )
 if debug:
     print('[DEBUG] Test:')

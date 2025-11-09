@@ -76,7 +76,8 @@ mean_e_test, std_e_test, mean_f_test, std_f_test, ind_e_test, ind_f_test = Evalu
                                         model_params_path=params_path,    
                                         device=device,                          
                                         return_individual=True,                 
-                                        required_models=[0]                     
+                                        required_models=[0],
+                                        batched=True                     
                                         )
 if debug:                                                                       
     print('[DEBUG] Test:')                                                
