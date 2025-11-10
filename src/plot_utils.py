@@ -127,8 +127,7 @@ def plot_forces_CO(target, prediction, total_rmse, save_path):
         f'Total RMSE = {total_rmse:.3f} kcal·mol⁻¹·Å⁻¹',
         fontsize=20,
         fontweight='bold',
-        color='darkred',
-        y=1.02
+        color='darkred'
     )
 
     colors = plt.get_cmap('rainbow')(np.linspace(0,1,3))
@@ -194,8 +193,7 @@ def plot_forces_H(target, prediction, total_rmse, save_path):
         f'Total RMSE = {total_rmse:.3f} kcal·mol⁻¹·Å⁻¹',
         fontsize=20,
         fontweight='bold',
-        color='darkred',
-        y=1.02
+        color='darkred'
     ) 
 
     colors = plt.get_cmap('rainbow')(np.linspace(0,1,3))
