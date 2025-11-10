@@ -11,7 +11,7 @@ import re
 import numpy as np
 import matplotlib.pyplot as plt
 from src.al_utils import ComputeMetrics, EvaluateWithEnsemble
-from src.plot_utils import energy_scatter, learning_curve, plot_training_metrics
+from src.plot_utils import energy_scatter, learning_curve, plot_training_metrics, plot_forces_CO, plot_forces_H
 from src.refine_utils import h2kcalmol 
 from src.al_utils import check_dir_exists, check_file_exists
 from src.exec_logger import log_script_start, log_script_end
@@ -157,16 +157,6 @@ if debug:
         print('Mean and ind forces are equal\n')      
 
 
-# Plottin energy scatter plot and new metrics
-
-print(f'Saving scatterplot(Train and Test) in {plot_folder} ...')
-energy_scatter(
-        target_train=energies_train*h2kcalmol,
-        pred_train=mean_e_train*h2kcalmol,
-        pred_test=mean_e_test*h2kcalmol,
-        save_path=os.path.join(plot_folder, 'train_energy_scatter')
-        )
-
 print('Calculating new metrics...')
 n_rmse_e_train, n_rmse_f_train = ComputeMetrics(
         energies_train*h2kcalmol,
@@ -185,6 +175,35 @@ n_rmse_e_test, n_rmse_f_test = ComputeMetrics(
 print("RMSE for current model:")
 print(f"Train - Energy: {n_rmse_e_train:.4f} kcal/mol | Forces: {n_rmse_f_train:.4f} kcal/(mol Å)")
 print(f"Test  - Energy: {n_rmse_e_test:.4f} kcal/mol | Forces: {n_rmse_f_test:.4f} kcal/(mol Å)\n")
+
+
+# Plotting scatter plots and new metrics
+
+print(f'Saving scatterplot in {plot_folder} ...')
+
+print('--> Energy ...')
+energy_scatter(
+        target_train=energies_train*h2kcalmol,
+        pred_train=mean_e_train*h2kcalmol,
+        pred_test=mean_e_test*h2kcalmol,
+        save_path=os.path.join(plot_folder, 'train_energy_scatter')
+        )
+
+print('--> Forces CO ...')
+plot_forces_CO(
+        forces_test*h2kcalmol,
+        mean_f_test*h2kcalmol,
+        n_rmse_f_test,
+        os.path.join(plot_folder, 'test_forces_CO')
+        )
+
+print('--> Forces H ...')
+plot_forces_H(
+        forces_test*h2kcalmol,
+        mean_f_test*h2kcalmol,
+        n_rmse_f_test,
+        os.path.join(plot_folder, 'test_forces_H')
+        )
 
 
 # Merging metrics
