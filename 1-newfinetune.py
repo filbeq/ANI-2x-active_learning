@@ -54,14 +54,14 @@ check_file_exists(train_data, "training dataset")
 train_params={
     'batch_size':    64,
     'factor':        0.5,
-    'patience':      8,
+    'patience':      10,
     'min_lr':        1e-7,
-    'max_epochs':    10,
+    'max_epochs':    300,
     'patience_es':   25,
     'force_weight':  0.4,
     'initial_lr':    1e-6,
-    'target_lr':     3e-5,
-    'warmup_steps':  5,
+    'target_lr':     1e-5,
+    'warmup_steps':  20,
     'max_norm' :     1.0
 }
 

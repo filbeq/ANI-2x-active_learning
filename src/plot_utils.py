@@ -9,21 +9,22 @@ def energy_scatter(
         target_test=None,
         pred_train=None, 
         pred_test=None,
+        labels_train=None,
         save_path=''
         ):
     
     data = []
     if target_train is not None and pred_train is not None:
-        data.append((target_train, pred_train, 'Train_set'))
+        data.append(('train', target_train, pred_train))
     if target_test is not None and pred_test is not None:
-        data.append((target_test, pred_test, 'Test set'))
+        data.append(('test', target_test, pred_test))
 
     if not data:
         raise ValueError('I cannot plot anything.')
 
 
-    x_all = np.concatenate([d[0] for d in data])
-    y_all = np.concatenate([d[1] for d in data])
+    x_all = np.concatenate([d[1] for d in data])
+    y_all = np.concatenate([d[2] for d in data])
 
     min_ax = min(np.min(x_all), np.min(y_all))
     max_ax = max(np.max(x_all), np.max(y_all))
@@ -37,11 +38,10 @@ def energy_scatter(
     if len(data) == 1:
         axes = [axes]
 
-    colors = plt.get_cmap('rainbow')(np.linspace(0,1,len(data)))
+    cmap = plt.get_cmap('rainbow')
 
-    for i, (x,y,title) in enumerate(data):
+    for i, (kind, x, y) in enumerate(data):
         
-        color = colors[i]
         ax = axes[i]
 
         ax.set_xlim(min_ax, max_ax)
@@ -51,20 +51,52 @@ def energy_scatter(
         ax.set_xlabel('Reference energy (kcal/mol)', fontsize=10)
         if i == 0:
             ax.set_ylabel('Predicted energy (kcal/mol)', fontsize=10)
-        ax.set_title(title, fontsize=13)
+        ax.set_title(kind.capitalize() + ' set', fontsize=13)
 
         ax.plot(
                 [min_ax, max_ax], [min_ax, max_ax], 
                 'k--', lw=1, 
                 label='Perfect prediction'
                 )
-        ax.scatter(
-                x, y, 
-                alpha=0.7, s=30, color=color, edgecolor='k', linewidth=0.3, 
-                label=title,
+        
+        if kind == 'train':
+            if labels_train is not None:
+                unique_lbl = np.unique(labels_train)
+                n_rounds = len(unique_lbl)
+                for lbl in unique_lbl:
+                    mask = labels_train == lbl
+                    if n_rounds == 1:
+                        color = cmap(0.0)
+                    else:
+                        color = cmap(lbl / (n_rounds - 1))
+                    ax.scatter(
+                            x[mask], y[mask], 
+                            alpha=0.7, s=30, 
+                            color=color, 
+                            edgecolor='k', linewidth=0.3, 
+                            label=f'Round {int(lbl)}',
+                            rasterized=True
+                            )
+                    ax.legend(loc='upper right',fontsize=7)
+            else:
+                ax.scatter(
+                        x, y, 
+                        alpha=0.7, s=30, 
+                        color=cmap(0.0), 
+                        edgecolor='k', linewidth=0.3, 
+                        label=kind.capitalize() + 'set',
+                        rasterized=True
+                        )
+        else:
+            ax.scatter(
+                x, y,
+                alpha=0.7, s=30,
+                color='orange',
+                edgecolor='k', linewidth=0.3,
+                label='Test set',
                 rasterized=True
-                )
-    
+                )  
+
         r2   = r2_score(x,y)
         mae  = mean_absolute_error(x,y)
         rmse = root_mean_squared_error(x,y)

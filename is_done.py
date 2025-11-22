@@ -51,13 +51,15 @@ def check_dyn_and_calcs(round_dir):
     for subset in ['train', 'test']:
         subset_dir = os.path.join(round_dir, 'calcs', subset)
         if os.path.isdir(subset_dir):
+            com_files = [f for f in os.listdir(subset_dir) if f.endswith(".com")]
             mel_files = [f for f in os.listdir(subset_dir) if f.endswith(".mel")]
             log_files = [f for f in os.listdir(subset_dir) if f.endswith(".log")]
-            if len(mel_files) != len(log_files):
-                issues.append(
-                    f'QM calcs ({subset}) not completed'
-                    f'({len(mel_files)}/{len(log_files)} file .mel)'
-                )
+            issues.append(
+                f'QM calcs ({subset}) summary:\n'
+                f' {len(com_files)} files .com\n'
+                f' {len(log_files)} files .log\n'
+                f' {len(mel_files)} files .mel'
+            )
         else:
             issues.append(f'Folder calcs/{subset} not found')
 

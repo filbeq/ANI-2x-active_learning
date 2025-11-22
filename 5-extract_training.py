@@ -13,7 +13,7 @@ from src.al_utils import check_dir_exists, check_file_exists
 from src.exec_logger import log_script_start, log_script_end
 
 
-N_train = 10  # Number of new training points to be selected by QbC
+N_train = 640  # Number of new training points to be selected by QbC
 
 
 

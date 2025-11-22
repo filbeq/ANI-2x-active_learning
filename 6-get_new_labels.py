@@ -97,14 +97,14 @@ if __name__ == '__main__':
     # Creating .com files for training points
     print('Creating .com files for training points...')
     for i, coords in enumerate(train_coords):
-        com_filename = os.path.join(train_calc_dir, f'train_point_{i:04d}.com')
+        com_filename = os.path.join(train_calc_dir, f'al_train_{i:03d}.com')
         write_com(com_filename, coords, symbols, route_lines)
 
 
     # Creating .com files for test points
     print('Creating .com files for test points...')
     for i, coords in enumerate(test_coords):
-        com_filename = os.path.join(test_calc_dir, f'test_point_{i:04d}.com')
+        com_filename = os.path.join(test_calc_dir, f'al_test_{i:03d}.com')
         write_com(com_filename, coords, symbols, route_lines)
 
 

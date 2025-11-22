@@ -16,8 +16,8 @@ from src.exec_logger import log_script_start, log_script_end
 
 
 ### Set the number of points ###
-N_train_candidates = 20
-N_test             = 10
+N_train_candidates = 2000
+N_test             = 250
 ################################
 
 

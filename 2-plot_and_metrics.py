@@ -92,12 +92,24 @@ with h5py.File(test_data, 'r') as f:
     species_test        = mol_test["species"][:]
 
 
+
 # Splittin train_val
 print(f'Splitting train_val with seed={seed}...')
 random.seed(seed)
 np.random.seed(seed)
 torch.manual_seed(seed)
 torch.cuda.manual_seed_all(seed)
+
+# Build the list to identify the corresponding round
+base = 4000
+chunk = 640
+
+labels = []
+labels.extend([0]*base)
+
+for r in range(round_idx):
+    labels.extend([r+1]*chunk)
+labels = np.array(labels)
 
 N = len(coords_tr_val)
 perm = torch.randperm(N).numpy()
@@ -112,6 +124,7 @@ forces_train         = forces_tr_val[train_idx]
 species_train        = species_tr_val
 atomic_numbers_train = atomic_numbers_tr_val
 
+labels_train         = labels[train_idx]
 
 # prediction on train
 print('Prediction on train set...')
@@ -185,6 +198,8 @@ print('--> Energy ...')
 energy_scatter(
         target_train=energies_train*h2kcalmol,
         pred_train=mean_e_train*h2kcalmol,
+        labels_train=labels_train,
+        target_test=energies_test*h2kcalmol,
         pred_test=mean_e_test*h2kcalmol,
         save_path=os.path.join(plot_folder, 'train_energy_scatter')
         )
