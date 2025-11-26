@@ -31,16 +31,16 @@ def extract_energy(logfile_path):
     """Extract SCF energies (in kcal/mol) from Gaussian .log files"""
 
     energies = []
-    for filename in tqdm(os.listdir(logfile_path), desc="Energy"):
-        if filename.endswith('.log'):
-            full_path = os.path.join(logfile_path, filename)
-            with open(full_path, 'r') as f:
-                for line in f:
-                    if 'SCF Done:  E(RwB97X) =' in line:
-                        parts = line.split()
-                        idx = parts.index('=') + 1
-                        energy = float(parts[idx])*h2kcalmol
-                        energies.append(energy)
+    log_files = sorted([f for f in os.listdir(logfile_path) if f.endswith(".log")])
+    for filename in tqdm(log_files, desc="Energy"):
+        full_path = os.path.join(logfile_path, filename)
+        with open(full_path, 'r') as f:
+            for line in f:
+                if 'SCF Done:  E(RwB97X) =' in line:
+                    parts = line.split()
+                    idx = parts.index('=') + 1
+                    energy = float(parts[idx])*h2kcalmol
+                    energies.append(energy)
     
     energies = np.asarray(energies)
 
@@ -53,10 +53,10 @@ def extract_forces(melfile_path):
     root_path = os.path.join(os.getcwd(), melfile_path)
     
     forces = []
-    for f in tqdm(np.sort(os.listdir(root_path)), desc='Forces'):
-        if f.endswith('mel'):
-            Mel_extr = mu.MelDataExtractor.from_file(os.path.join(root_path, f))
-            forces.append(Mel_extr.Forces.reshape((98, 3))*h2kcalmol / bohr2ang)
+    mel_files = sorted([f for f in os.listdir(root_path) if f.endswith(".mel")])
+    for f in tqdm(mel_files, desc='Forces'):
+        Mel_extr = mu.MelDataExtractor.from_file(os.path.join(root_path, f))
+        forces.append(Mel_extr.Forces.reshape((98, 3))*h2kcalmol / bohr2ang)
 
     return np.asarray(forces)
 
