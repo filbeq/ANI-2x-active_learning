@@ -195,13 +195,34 @@ print(f"Test  - Energy: {n_rmse_e_test:.4f} kcal/mol | Forces: {n_rmse_f_test:.4
 print(f'Saving scatterplot in {plot_folder} ...')
 
 print('--> Energy ...')
+if round_idx == 0:
+    neg_bla_idx_path='/home/f.becuzzi/ML_Lutein/train_ground_state/MD_new/torchani/dataset/negative_bla_idx.npy'
+else:
+    neg_bla_idx_path=f'round_{round_idx-1}/calcs/negative_bla_idx.npy'
+
+check_file_exists(neg_bla_idx_path, 'file')
+
+neg_bla_idx_train=np.load(neg_bla_idx_path)
+
 energy_scatter(
         target_train=energies_train*h2kcalmol,
         pred_train=mean_e_train*h2kcalmol,
         labels_train=labels_train,
+        neg_bla_idx_train=neg_bla_idx_train,
         target_test=energies_test*h2kcalmol,
         pred_test=mean_e_test*h2kcalmol,
         save_path=os.path.join(plot_folder, 'train_energy_scatter')
+        )
+
+energy_scatter(
+        target_train=energies_train*h2kcalmol,
+        pred_train=mean_e_train*h2kcalmol,
+        labels_train=labels_train,
+        neg_bla_idx_train=neg_bla_idx_train,
+        only_neg_bla=True,
+        target_test=energies_test*h2kcalmol,
+        pred_test=mean_e_test*h2kcalmol,
+        save_path=os.path.join(plot_folder, 'train_energy_scatter-negbla')
         )
 
 print('--> Forces CO ...')
