@@ -101,7 +101,12 @@ torch.manual_seed(seed)
 torch.cuda.manual_seed_all(seed)
 
 # Build the list to identify the corresponding round
-base = 4000
+stock_train_data='/home/f.becuzzi/ML_Lutein/train_ground_state/MD_new/torchani/dataset/lutein_train_wB97x_float32.h5'
+with h5py.File(stock_train_data, 'r') as f:
+    stock_trval = f['lutein_train']
+    coords_stock = stock_trval['coordinates'][:] 
+
+base = coords_stock.shape[0]
 chunk = 640
 
 labels = []
