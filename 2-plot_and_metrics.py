@@ -203,12 +203,13 @@ else:
 check_file_exists(neg_bla_idx_path, 'file')
 
 neg_bla_idx_train=np.load(neg_bla_idx_path)
+neg_bla_idx_train_local = np.where(np.isin(train_idx, neg_bla_idx_train))[0]
 
 energy_scatter(
         target_train=energies_train*h2kcalmol,
         pred_train=mean_e_train*h2kcalmol,
         labels_train=labels_train,
-        neg_bla_idx_train=neg_bla_idx_train,
+        neg_bla_idx_train=neg_bla_idx_train_local,
         target_test=energies_test*h2kcalmol,
         pred_test=mean_e_test*h2kcalmol,
         save_path=os.path.join(plot_folder, 'train_energy_scatter')
@@ -218,7 +219,7 @@ energy_scatter(
         target_train=energies_train*h2kcalmol,
         pred_train=mean_e_train*h2kcalmol,
         labels_train=labels_train,
-        neg_bla_idx_train=neg_bla_idx_train,
+        neg_bla_idx_train=neg_bla_idx_train_local,
         only_neg_bla=True,
         target_test=energies_test*h2kcalmol,
         pred_test=mean_e_test*h2kcalmol,
