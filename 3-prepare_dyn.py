@@ -40,7 +40,7 @@ print(f'Copying files to {DYN_FOLDER}...')
 shutil.copytree(src_folder, DYN_FOLDER, dirs_exist_ok=True)
 
 
-# Cpying stating geometry (if not first round)
+# Copying starting geometry (if not first round)
 if round_idx != 0:
     prev_round = f'round_{round_idx-1}'
     mol2_src = os.path.join(prev_round, "sampled_points", "lutein.mol2")
@@ -70,13 +70,9 @@ try:
 except Exception as e:
     sys.exit(f"[ERROR] Failed to load model parameters: {e}")
 
-species = torch.tensor([[
-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 1,
-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 0, 0,
-0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-]], device=device)
+species_file=os.path.join(DYN_FOLDER,'species_lut.pt')
+check_file_exists(species_file, 'file')
+species = torch.load(species_file).to(device)
 
 package={'params': params, 'species': species}
 
