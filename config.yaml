@@ -1,0 +1,28 @@
+# Dataset paths
+source_data: 
+  stk_trainval_data: "/home/f.becuzzi/ML_Lutein/train_ground_state/MD_new/torchani/dataset/lutein_train_wB97x_float32.h5"
+  stk_test_data:    "/home/f.becuzzi/ML_Lutein/train_ground_state/MD_new/torchani/dataset/lutein_test_wB97x_float32.h5"
+
+# ML-server configuration
+ML_server:
+  server_model_dir: "/home/f.becuzzi/software/ML-server/ml_server/models/avail_models"
+
+# Training parameters
+training:  
+  batch_size:    64       # number of examples per batch
+  factor:        0.5      # learning rate reduction factor
+  patience:      10       # scheduler patience
+  min_lr:        1e-7     # minimum learning rate
+  max_epochs:    300      # maximum number of epochs
+  patience_es:   25       # early stopping patience
+  force_weight:  0.4      # weight of forces in the loss
+  initial_lr:    1e-6     # initial learning rate
+  target_lr:     1e-5     # target learning rate for warmup
+  warmup_steps:  20       # number of warmup steps
+  max_norm:      1.0      # gradient clipping
+
+# Sampling parameters
+sample_points:
+  N_train_candidates: 2000  # number of candidate points for training
+  N_train:            640   # number of training points selected
+  N_test:             250   # number of test points
