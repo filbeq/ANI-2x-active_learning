@@ -6,6 +6,7 @@
 
 
 import os
+import yaml
 import h5py
 
 import torch
@@ -16,7 +17,12 @@ from src.exec_logger import log_script_start, log_script_end
 
 import numpy as np
 
-debug = True
+
+# Load yaml config:
+with open("config.yaml", "r") as f:
+     cfg=yaml.safe_load(f)
+
+debug = cfg.get("settings", {}).get("debug", False)
 
 
 # Find the last round folder
@@ -134,4 +140,7 @@ print('DONE.')
 
 
 # Log script end
-log_script_end(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
+log_script_end(
+    script_name=os.path.basename(__file__),
+    round_folder=ROUND_FOLDER
+)

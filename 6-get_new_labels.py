@@ -36,7 +36,10 @@ if __name__ == '__main__':
 
 
     # Log script start
-    log_script_start(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
+    log_script_start(
+        script_name=os.path.basename(__file__),
+        round_folder=ROUND_FOLDER
+    )
 
     print(f'Latest round: {round_idx}')
 
@@ -115,4 +118,7 @@ if __name__ == '__main__':
 
 
     # Log script end
-    log_script_end(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
+    log_script_end(
+        script_name=os.path.basename(__file__),
+        round_folder=ROUND_FOLDER
+    )

@@ -6,12 +6,17 @@
 
 import os
 import torch
+import yaml
 import numpy as np
 from src.al_utils import QbcSelector, check_dir_exists, check_file_exists, get_last_round
 from src.exec_logger import log_script_start, log_script_end
 
 
-N_train = 640  # Number of new training points to be selected by QbC
+# Load yaml config:
+with open("config.yaml", "r") as f:
+    cfg=yaml.safe_load(f)
+
+N_train = cfg["sample_points"]["N_train"]
 
 
 # Find the last round folder
@@ -20,7 +25,10 @@ ROUND_FOLDER = f'round_{round_idx}'
 
 
 # Log script start
-log_script_start(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
+log_script_start(
+    script_name=os.path.basename(__file__),
+    round_folder=ROUND_FOLDER
+)
 
 print(f'Latest round: {round_idx}')
 
@@ -75,4 +83,7 @@ print('DONE.')
 
 
 # Log script end
-log_script_end(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
+log_script_end(
+    script_name=os.path.basename(__file__),
+    round_folder=ROUND_FOLDER
+)

@@ -8,9 +8,21 @@
 
 import os
 import torch
+import yaml
 from src.al_utils import QbcFinetuning, check_file_exists, check_dir_exists, get_last_round
 from src.exec_logger import log_script_start, log_script_end, LOG_FILENAME
 
+
+# Load yaml config:
+with open("config.yaml", "r") as f:
+    cfg=yaml.safe_load(f)
+
+train_params = cfg["training"]
+seed_list    = cfg["training_seeds"]
+stock_data   = cfg["source_data"]["stock"]
+prev_name    = cfg["source_data"]["prev_name"]
+for key in ["initial_lr", "target_lr", "min_lr"]:
+    train_params[key] = float(train_params[key])
 
 # Determine round idx
 last = get_last_round(".")
@@ -24,9 +36,13 @@ print(f'{ROUND_FOLDER} created.\n')
 
 
 # Log script start
-if os.path.exists(os.path.join(ROUND_FOLDER, LOG_FILENAME)):
-    os.remove(os.path.join(ROUND_FOLDER, LOG_FILENAME))
-log_script_start(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
+log_path = os.path.join(ROUND_FOLDER, LOG_FILENAME)
+if os.path.exists(log_path):
+    os.remove(log_path)
+log_script_start(
+    script_name=os.path.basename(__file__),
+    round_folder=ROUND_FOLDER
+)
 
 
 # Set the device 
@@ -36,32 +52,20 @@ device   = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 # Get training data: energies: hartree, forces: hartree/A
 if round_idx == 0:
     print(f'Round {round_idx}: loading stock training data')
-    train_data='/home/f.becuzzi/ML_Lutein/train_ground_state/MD_new/torchani/dataset/lutein_train_wB97x_float32.h5'
+    train_data = stock_data
 else:
     print(f'Round {round_idx}: loading expanded training data')
+    
     prev_round = f'round_{round_idx-1}'
-    check_dir_exists(os.path.join(prev_round, "calcs"), "previous round calcs folder")
-    train_data=os.path.join(prev_round, "calcs", "lutein_train.h5")
+    
+    calc_dir = os.path.join(prev_round, "calcs")
+    check_dir_exists(calc_dir, "previous round calcs folder")
+
+    train_data=os.path.join(calc_dir, prev_name)
 
 
 # Check dataset existence
 check_file_exists(train_data, "training dataset")
-
-
-# Set parameters
-train_params={
-    'batch_size':    64,
-    'factor':        0.5,
-    'patience':      10,
-    'min_lr':        1e-7,
-    'max_epochs':    300,
-    'patience_es':   25,
-    'force_weight':  0.4,
-    'initial_lr':    1e-6,
-    'target_lr':     1e-5,
-    'warmup_steps':  20,
-    'max_norm' :     1.0
-}
 
 
 # Training
@@ -78,4 +82,7 @@ print('DONE.')
 
 
 # Log script end
-log_script_end(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
+log_script_end(
+    script_name=os.path.basename(__file__),
+    round_folder=ROUND_FOLDER
+)

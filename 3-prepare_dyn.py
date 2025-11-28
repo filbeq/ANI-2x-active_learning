@@ -21,7 +21,10 @@ ROUND_FOLDER = f'round_{round_idx}'
 
 
 # Log script start
-log_script_start(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
+log_script_start(
+    script_name=os.path.basename(__file__),
+    round_folder=ROUND_FOLDER
+)
 
 print(f'Latest round: {round_idx}')
 

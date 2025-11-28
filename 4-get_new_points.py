@@ -7,6 +7,7 @@
 
 import os
 import sys
+import yaml
 import numpy  as np
 import pytraj as pt
 from src.sample_utils import GetNewTrainTest
@@ -14,10 +15,12 @@ from src.al_utils import check_dir_exists, check_file_exists, get_last_round
 from src.exec_logger import log_script_start, log_script_end
 
 
-### Set the number of points ###
-N_train_candidates = 2000
-N_test             = 250
-################################
+# Load yaml config:
+with open("config.yaml", "r") as f:
+    cfg=yaml.safe_load(f)
+
+N_train_candidates = cfg["sample_points"]["N_train_candidates"]
+N_test             = cfg["sample_points"]["N_test"]
 
 
 # Find the last round folder

@@ -7,6 +7,7 @@
 
 
 import os
+import yaml
 import numpy as np
 import matplotlib.pyplot as plt
 from src.al_utils import ComputeMetrics, EvaluateWithEnsemble, get_last_round
@@ -18,8 +19,17 @@ import torch
 import h5py
 import random
 
-debug = True
 
+# Load yaml config:
+with open("config.yaml", "r") as f:
+    cfg=yaml.safe_load(f)
+
+stock_data   = cfg["source_data"]["stock"]
+t_data       = cfg["source_data"]["test"]
+prev_name    = cfg["source_data"]["prev_name"]
+N_train      = cfg["sample_points"]["N_train"]
+seed_list    = cfg["training_seeds"]
+debug        = cfg.get("settings", {}).get("debug", False)
 
 # Find the last round folder
 round_idx= get_last_round(".")
@@ -27,18 +37,23 @@ ROUND_FOLDER = f'round_{round_idx}'
 
 
 # Log script start
-log_script_start(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
+log_script_start(
+    script_name=os.path.basename(__file__),
+    round_folder=ROUND_FOLDER
+)
 
 print(f'Latest round: {round_idx}')
 
 
 # Loading train and test data: energies in hartree, forces in hartree/A
 if round_idx == 0:
-    train_data='/home/f.becuzzi/ML_Lutein/train_ground_state/MD_new/torchani/dataset/lutein_train_wB97x_float32.h5'
+    train_data=stock_data
 else:
-    train_data=f'round_{round_idx-1}/calcs/lutein_train.h5'
+    prev_round_calcs = f"round_{round_idx-1}/calcs"
+    check_dir_exists(prev_round_calcs, "Folder")
+    train_data=os.path.join(prev_round_calcs, prev_name)
 
-test_data = '/home/f.becuzzi/ML_Lutein/train_ground_state/MD_new/torchani/dataset/lutein_test_wB97x_float32.h5'
+test_data = t_data
 
 
 # File existance checks
@@ -70,8 +85,10 @@ device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 
 # Load data from h5 file
-seed = 42 # <<- Is the seed used for the train-validation split of the 
-          #     first model of the ensamble 
+# The seed is the one used for the train-validation split of the
+# first model of the ensamble
+seed = seed_list[0]
+
 with h5py.File(train_data, 'r') as f:
     mol_tr_val = f['lutein_train']
     coords_tr_val         = mol_tr_val['coordinates'][:]       
@@ -103,7 +120,7 @@ with h5py.File(stock_train_data, 'r') as f:
     coords_stock = stock_trval['coordinates'][:] 
 
 base = coords_stock.shape[0]
-chunk = 640
+chunk = N_train
 
 labels = []
 labels.extend([0]*base)

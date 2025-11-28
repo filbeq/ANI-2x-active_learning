@@ -6,6 +6,7 @@
 
 
 import os
+import yaml
 import h5py
 import numpy as np
 from tqdm import tqdm
@@ -21,8 +22,6 @@ sys.path.append('/home/f.becuzzi/molecolab_tools/qmip1/src/')
 import mel_utils as mu
 from gauopen import QCMatEl as qcm
 from gauopen import QCOpMat as qco
-
-
 
 
 def extract_energy(logfile_path):
@@ -45,6 +44,7 @@ def extract_energy(logfile_path):
 
     return energies
 
+
 def extract_forces(melfile_path):
 
     """Extract forces (in kcal/mol/Å) from .mel files"""
@@ -58,6 +58,7 @@ def extract_forces(melfile_path):
         forces.append(Mel_extr.Forces.reshape((98, 3))*h2kcalmol / bohr2ang)
 
     return np.asarray(forces)
+
 
 def merge_to_h5(coords, energies, forces, stock_dataset, out_path, merge=True):
     
@@ -105,11 +106,15 @@ def merge_to_h5(coords, energies, forces, stock_dataset, out_path, merge=True):
 ############################################################
 
 
-
 if (__name__ == '__main__'):
-    
 
-    debug = True
+    # Load yaml config:
+    with open("config.yaml", "r") as f:
+        cfg=yaml.safe_load(f)
+
+    stock_data   = cfg["source_data"]["stock"]
+    prev_name    = cfg["source_data"]["prev_name"]
+    debug        = cfg.get("settings", {}).get("debug", False)
 
 
     # Find the last round folder
@@ -118,7 +123,10 @@ if (__name__ == '__main__'):
     
 
     # Log script start
-    log_script_start(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
+    log_script_start(
+        script_name=os.path.basename(__file__),
+        round_folder=ROUND_FOLDER
+    )
     
     print(f'Latest round: {round_idx}')
 
@@ -173,10 +181,12 @@ if (__name__ == '__main__'):
     
     if round_idx > 0:
         prev_round = round_idx - 1
-        stock_dataset = f'round_{prev_round}/calcs/lutein_train.h5'
+        prev_round_calcs = f"round_{prev_round}/calcs"
+        check_dir_exists(prev_round_calcs, "Folder")
+        stock_dataset = os.path.join(prev_round_calcs, prev_name)
         print(f'Stock dataset chosen: from previous round ({stock_dataset})')
     else:
-        stock_dataset = '/home/f.becuzzi/ML_Lutein/train_ground_state/MD_new/torchani/dataset/lutein_train_wB97x_float32.h5'
+        stock_dataset = stock_data
         print(f'Stock dataset chosen: stock ({stock_dataset})')
     
 
@@ -209,4 +219,7 @@ if (__name__ == '__main__'):
     
     
     # Log script end
-    log_script_end(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
+    log_script_end(
+        script_name=os.path.basename(__file__),
+        round_folder=ROUND_FOLDER
+    )
