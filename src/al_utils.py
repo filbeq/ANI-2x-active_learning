@@ -197,6 +197,12 @@ def QbcFinetuning(trainval_data, train_params, seeds, device, round_folder):
     os.makedirs(os.path.join(round_folder,'qbc_results/params'),  exist_ok=True)
     os.makedirs(os.path.join(round_folder,'qbc_results/metrics'), exist_ok=True)
     
+
+    # No train file --> no finetuning
+    if trainval_data is None:
+        print('[WARNING]: No initial training data given. Saving stock ANI2x params')
+
+
     # Create ensemble only one time
     ensemble = torchani.models.ANI2x().to(device)
 
@@ -210,6 +216,11 @@ def QbcFinetuning(trainval_data, train_params, seeds, device, round_folder):
         prefix_metrics = os.path.join(round_folder,f'qbc_results/metrics/model{i}_')
         prefix_params  = os.path.join(round_folder,f'qbc_results/params/model{i}_')
         
+
+        # Saving stock model params
+        if trainval_data is None:
+            torch.save(model.state_dict(), f'{prefix_params}params.pt')
+
         # Finetuning
       # RefineModel(model, initial_model, trainval_data, train_params, 
       #              seed, device, output_prefix=''):
@@ -487,4 +498,20 @@ def check_dir_exists(path, description):
     if not os.path.isdir(path):
         sys.exit(f"[ERROR] Missing {description}: {path}")
     print(f"[OK] Found directory: {path}")
+
+
+def get_last_round(path="."):
+    rounds=[]
+    for d in os.listdir(path):
+        if os.path.isdir(os.path.join(path,d)) and d.startswith("round_"):
+            suffix=d[len("round_"):]
+            if suffix.isdigit():
+                rounds.append(int(suffix))
+    return max(rounds) if rounds else -1
+
+
+
+
+
+
 
