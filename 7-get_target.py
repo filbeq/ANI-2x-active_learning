@@ -6,13 +6,12 @@
 
 
 import os
-import re
 import h5py
 import numpy as np
 from tqdm import tqdm
 
 from src.refine_utils import h2kcalmol, bohr2ang
-from src.al_utils import check_dir_exists, check_file_exists
+from src.al_utils import check_dir_exists, check_file_exists, get_last_round
 from src.exec_logger import log_script_start, log_script_end
 
 import sys
@@ -114,11 +113,10 @@ if (__name__ == '__main__'):
 
 
     # Find the last round folder
-    rounds = [int(re.findall(r'\d+', d)[0]) for d in os.listdir('.') if os.path.isdir(d) and re.match(r'^round_\d+$', d)]
-    round_idx = max(rounds) if rounds else 0
+    round_idx= get_last_round(".")
     ROUND_FOLDER = f'round_{round_idx}'
     
-  
+
     # Log script start
     log_script_start(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
     

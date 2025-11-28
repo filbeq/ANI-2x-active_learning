@@ -7,10 +7,9 @@
 
 
 import os
-import re
 import numpy as np
 import matplotlib.pyplot as plt
-from src.al_utils import ComputeMetrics, EvaluateWithEnsemble
+from src.al_utils import ComputeMetrics, EvaluateWithEnsemble, get_last_round
 from src.plot_utils import energy_scatter, learning_curve, plot_training_metrics, plot_forces_CO, plot_forces_H
 from src.refine_utils import h2kcalmol 
 from src.al_utils import check_dir_exists, check_file_exists
@@ -23,14 +22,12 @@ debug = True
 
 
 # Find the last round folder
-rounds = [int(re.findall(r'\d+', d)[0]) for d in os.listdir('.') if os.path.isdir(d) and re.match(r'^round_\d+$', d)]
-round_idx = max(rounds) if rounds else 0
+round_idx= get_last_round(".")
 ROUND_FOLDER = f'round_{round_idx}'
 
 
 # Log script start
 log_script_start(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
-
 
 print(f'Latest round: {round_idx}')
 
@@ -92,8 +89,7 @@ with h5py.File(test_data, 'r') as f:
     species_test        = mol_test["species"][:]
 
 
-
-# Splittin train_val
+# Set the seed 
 print(f'Splitting train_val with seed={seed}...')
 random.seed(seed)
 np.random.seed(seed)
@@ -111,7 +107,6 @@ chunk = 640
 
 labels = []
 labels.extend([0]*base)
-
 for r in range(round_idx):
     labels.extend([r+1]*chunk)
 labels = np.array(labels)
@@ -131,6 +126,7 @@ atomic_numbers_train = atomic_numbers_tr_val
 
 labels_train         = labels[train_idx]
 
+
 # prediction on train
 print('Prediction on train set...')
 mean_e_train, std_e_train, mean_f_train, std_f_train, ind_e_train, ind_f_train = EvaluateWithEnsemble(
@@ -142,6 +138,7 @@ mean_e_train, std_e_train, mean_f_train, std_f_train, ind_e_train, ind_f_train =
                                         required_models=[0],
                                         batched=True
                                         )
+
 if debug:
     print('[DEBUG] Train:')
     print(f'Max -- Min target energy: {np.max(energies_train)} -- {np.min(energies_train)} {energies_train.shape}')
@@ -164,6 +161,7 @@ mean_e_test, std_e_test, mean_f_test, std_f_test, ind_e_test, ind_f_test = Evalu
                                         required_models=[0],
                                         batched=True
                                         )
+
 if debug:
     print('[DEBUG] Test:')
     print(f'Max -- Min target energy: {np.max(energies_test)} -- {np.min(energies_test)} {energies_test.shape}')
@@ -173,7 +171,6 @@ if debug:
         print('Mean and ind energies are equal')                                 
     if np.all(mean_f_test == ind_f_test):                                       
         print('Mean and ind forces are equal\n')      
-
 
 print('Calculating new metrics...')
 n_rmse_e_train, n_rmse_f_train = ComputeMetrics(
@@ -196,7 +193,6 @@ print(f"Test  - Energy: {n_rmse_e_test:.4f} kcal/mol | Forces: {n_rmse_f_test:.4
 
 
 # Plotting scatter plots and new metrics
-
 print(f'Saving scatterplot in {plot_folder} ...')
 
 print('--> Energy ...')

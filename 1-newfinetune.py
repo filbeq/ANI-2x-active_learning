@@ -1,6 +1,5 @@
 #!/home/f.becuzzi/software/miniconda3/envs/torchani/bin/python3
 
-
 #1. newfinetune.py ----------                                                    
 #    --> Create new round folder                                                  
 #   --> [TORCHANI] perform the finetning using stock_data + data sampled from previous round
@@ -8,16 +7,15 @@
 
 
 import os
-import re
 import torch
-from src.al_utils import QbcFinetuning, check_file_exists, check_dir_exists
+from src.al_utils import QbcFinetuning, check_file_exists, check_dir_exists, get_last_round
 from src.exec_logger import log_script_start, log_script_end, LOG_FILENAME
 
 
 # Determine round idx
-rounds = [int(re.findall(r'\d+', d)[0]) for d in os.listdir('.') if os.path.isdir(d) and re.match(r'^round_\d+$', d)]
-round_idx = max(rounds)+1 if rounds else 0
-ROUND_FOLDER = f'round_{round_idx}'
+last = get_last_round(".")
+round_idx = last + 1
+ROUND_FOLDER = f"round_{round_idx}"
 
 
 # Create new round folder

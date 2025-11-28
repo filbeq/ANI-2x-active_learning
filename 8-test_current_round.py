@@ -1,18 +1,17 @@
 #!/home/f.becuzzi/software/miniconda3/envs/torchani/bin/python3
+
 # 8-test_current_round.py
 # --> get energy and forces scatter plot 
 #      of test point sampled from current model
 
 
 import os
-import re
 import h5py
 
 import torch
-from src.al_utils   import EvaluateWithEnsemble, ComputeMetrics
+from src.al_utils   import EvaluateWithEnsemble, ComputeMetrics, check_dir_exists, check_file_exists, get_last_round
 from src.plot_utils import energy_scatter, plot_forces_CO, plot_forces_H
 from src.refine_utils import h2kcalmol
-from src.al_utils import check_dir_exists, check_file_exists
 from src.exec_logger import log_script_start, log_script_end
 
 import numpy as np
@@ -21,8 +20,7 @@ debug = True
 
 
 # Find the last round folder
-rounds = [int(re.findall(r'\d+', d)[0]) for d in os.listdir('.') if os.path.isdir(d) and re.match(r'^round_\d+$', d)]
-round_idx = max(rounds) if rounds else 0
+round_idx= get_last_round(".")
 ROUND_FOLDER = f'round_{round_idx}'
 
 
@@ -79,6 +77,7 @@ mean_e_test, std_e_test, mean_f_test, std_f_test, ind_e_test, ind_f_test = Evalu
                                         required_models=[0],
                                         batched=True                     
                                         )
+
 if debug:                                                                       
     print('[DEBUG] Test:')                                                
     print(f'Max -- Min target energy: {np.max(energies_test)} -- {np.min(energies_test)} {energies_test.shape}')

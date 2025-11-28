@@ -6,18 +6,17 @@
 #   --> copy model0 in MLserver
 #   --> wait for launch the dyn
 
+
 import os
 import sys
-import re
 import shutil
 import torch
-from src.al_utils import check_dir_exists, check_file_exists
+from src.al_utils import check_dir_exists, check_file_exists, get_last_round
 from src.exec_logger import log_script_start, log_script_end
 
 
 # Find the last round folder
-rounds = [int(re.findall(r'\d+', d)[0]) for d in os.listdir('.') if os.path.isdir(d) and re.match(r'^round_\d+$', d)]
-round_idx = max(rounds) if rounds else 0
+round_idx= get_last_round(".")
 ROUND_FOLDER = f'round_{round_idx}'
 
 
