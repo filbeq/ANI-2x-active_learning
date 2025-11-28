@@ -1,0 +1,36 @@
+NVT ML dynamics
+ &cntrl
+  imin   = 0,      
+  irest  = 0,    ! start new dynamics (1 = restart)      
+  ntx    = 1,    ! read just coordinates (5 = coords and velocities)
+  ntb    = 0,      
+  ntt    = 11,   ! = 11 Bussi-Parrinello Thermostat   
+  ntp    = 0,      
+  gamma_ln = 0,    
+  cut = 999.,      
+  ig = -1,         
+  ntc    = 1,      
+  ntf    = 1,
+  tempi  = 400,
+  temp0  = 400,
+  tautp  = 1      
+  nstlim = 200000,  
+  dt = 0.0005,     
+  ntpr   = 10,     
+  ntwx   = 10,     
+  ntwr   = 200,    
+  ioutfm = 1,      
+  ntxo   = 1,      
+  ifqnt  = 1,      
+ /
+ &qmmm
+ qmmask=':1',
+ qmcharge=0, 
+ qmshake=0,        
+ qm_ewald=0,
+ qmcut=999.,
+ qm_pme=0,
+ qm_theory='EXTERN',    
+ /
+ &orc
+ /

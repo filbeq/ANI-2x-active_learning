@@ -1,6 +1,6 @@
 #!/home/f.becuzzi/software/miniconda3/envs/torchani/bin/python3
 
-#3. prepare_dyn.py ----------
+# 3. prepare_dyn.py ----------
 #   --> create "dyn" folder
 #   --> copy all required files
 #   --> copy model0 in MLserver
@@ -16,73 +16,70 @@ from src.exec_logger import log_script_start, log_script_end
 
 
 # Find the last round folder
-round_idx= get_last_round(".")
-ROUND_FOLDER = f'round_{round_idx}'
+round_idx = get_last_round(".")
+ROUND_FOLDER = f"round_{round_idx}"
 
 
 # Log script start
-log_script_start(
-    script_name=os.path.basename(__file__),
-    round_folder=ROUND_FOLDER
-)
+log_script_start(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
 
-print(f'Latest round: {round_idx}')
+print(f"Latest round: {round_idx}")
 
 
 # Verify essential folders
-src_folder = 'src/dyn'
+src_folder = "src/dyn"
 check_dir_exists(src_folder, "source dynamics folder")
 
-DYN_FOLDER = os.path.join(ROUND_FOLDER, 'dyn')
+DYN_FOLDER = os.path.join(ROUND_FOLDER, "dyn")
 os.makedirs(DYN_FOLDER, exist_ok=True)
 
 
 # Copy base dyn files
-print(f'Copying files to {DYN_FOLDER}...')
+print(f"Copying files to {DYN_FOLDER}...")
 shutil.copytree(src_folder, DYN_FOLDER, dirs_exist_ok=True)
 
 
 # Copying starting geometry (if not first round)
 if round_idx != 0:
-    prev_round = f'round_{round_idx-1}'
+    prev_round = f"round_{round_idx-1}"
     mol2_src = os.path.join(prev_round, "sampled_points", "lutein.mol2")
-    rst_src  = os.path.join(prev_round, "sampled_points", "lutein.rst")
+    rst_src = os.path.join(prev_round, "sampled_points", "lutein.rst")
     check_file_exists(mol2_src, "starting geometry lutein.mol2")
-    check_file_exists(rst_src,  "starting restart lutein.rst")
+    check_file_exists(rst_src, "starting restart lutein.rst")
 
-    print('Copying start geom from existing pool...')
+    print("Copying start geom from existing pool...")
     shutil.copy2(mol2_src, os.path.join(DYN_FOLDER, "lutein.mol2"))
-    shutil.copy2(rst_src,  os.path.join(DYN_FOLDER, "lutein.rst"))
+    shutil.copy2(rst_src, os.path.join(DYN_FOLDER, "lutein.rst"))
 
 
 # Prepare model packaging
-print('Packing params with species idx...')
+print("Packing params with species idx...")
 model_dir = os.path.join(ROUND_FOLDER, "qbc_results", "params")
 check_dir_exists(model_dir, "model parameters folder")
 
-src_model  = os.path.join(model_dir, "model0_params.pt")
+src_model = os.path.join(model_dir, "model0_params.pt")
 pack_model = os.path.join(model_dir, "pack_AL.pt")
 
 check_file_exists(src_model, "model0_params.pt")
 
-device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 try:
     params = torch.load(src_model, map_location=device)
 except Exception as e:
     sys.exit(f"[ERROR] Failed to load model parameters: {e}")
 
-species_file=os.path.join(DYN_FOLDER,'species_lut.pt')
-check_file_exists(species_file, 'file')
+species_file = os.path.join(DYN_FOLDER, "species_lut.pt")
+check_file_exists(species_file, "file")
 species = torch.load(species_file).to(device)
 
-package={'params': params, 'species': species}
+package = {"params": params, "species": species}
 
-torch.save(package,pack_model)
+torch.save(package, pack_model)
 print(f"[OK] Local package saved: {pack_model}")
 
 
-# Copy to ML server 
+# Copy to ML server
 server_model_dir = "/home/f.becuzzi/software/ML-server/ml_server/models/avail_models"
 check_dir_exists(server_model_dir, "ML-server model directory")
 
@@ -95,7 +92,7 @@ except Exception as e:
 
 print(f"[OK] Model saved to: {server_model_path}")
 
-print('DONE.')
+print("DONE.")
 
 
 # Log script end
