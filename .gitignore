@@ -1,5 +1,21 @@
+# Compiled Python
 __pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Editor
 .ipynb_checkpoints/
 *.swp
-*.pyc
+
+# Build and dist.
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtualenv
+venv/
+.env/
+
 
