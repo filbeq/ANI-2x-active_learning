@@ -128,6 +128,7 @@ class ActiveLearning:
             )
 
         if wait:
+            time.sleep(90)
             while self._is_dyn_running():
                 print("ML-dyn still running. Check in 90 sec...")
                 time.sleep(90)
