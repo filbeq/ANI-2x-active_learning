@@ -10,6 +10,7 @@
 import os
 import sys
 import shutil
+from pathlib import Path
 import torch
 from src.al_utils import check_dir_exists, check_file_exists, get_last_round
 from src.exec_logger import log_script_start, log_script_end
@@ -27,7 +28,8 @@ print(f"Latest round: {round_idx}")
 
 
 # Verify essential folders
-src_folder = "src/dyn"
+project_root = Path(__file__).parent
+src_folder = project_root / "src" / "dyn"
 check_dir_exists(src_folder, "source dynamics folder")
 
 DYN_FOLDER = os.path.join(ROUND_FOLDER, "dyn")
