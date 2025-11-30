@@ -177,7 +177,7 @@ class ActiveLearning:
         if launch_test:
             test_dir = round_folder / "calcs/test"
             subprocess.run(
-                f"ssh lifetimes 'cd {test_dir} && ./submit.'sh'", shell=True, check=True
+                f"ssh lifetimes 'cd {test_dir} && ./submit.sh'", shell=True, check=True
             )
 
         if wait_test:
