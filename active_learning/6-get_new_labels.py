@@ -8,6 +8,7 @@
 
 import os
 import numpy as np
+from pathlib import Path
 import shutil
 from src.al_utils import check_dir_exists, check_file_exists, get_last_round
 from src.exec_logger import log_script_start, log_script_end
@@ -59,7 +60,8 @@ if __name__ == "__main__":
     test_array_path = os.path.join(sampled_dir, "test_temp_coords.npy")
     atnums_path = os.path.join(ROUND_FOLDER, "sampled_points", "atnums.npy")
 
-    src_path = "src/calcs"
+    project_root = Path(__file__).parent
+    src_path = project_root / "src" / "calcs"
     route_path = os.path.join(src_path, "route.in")
     submit_path = os.path.join(src_path, "submit.sh")
 
