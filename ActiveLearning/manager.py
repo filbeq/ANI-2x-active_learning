@@ -113,6 +113,9 @@ class ActiveLearning:
 
     def run_dyn(self, launch=True, wait=True):
 
+        if wait and not launch:
+            raise ValueError("Can't wait dyn. Launch it first.")
+
         self._run_step("3")
 
         if launch:
