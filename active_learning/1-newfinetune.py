@@ -76,7 +76,7 @@ print(train_params)
 QbcFinetuning(
     trainval_data=train_data,
     train_params=train_params,
-    seeds=[42, 17, 29, 73, 101, 202, 404, 777],
+    seeds=seed_list,
     device=device,
     round_folder=ROUND_FOLDER,
 )
