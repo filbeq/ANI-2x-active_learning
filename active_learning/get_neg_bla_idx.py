@@ -2,9 +2,10 @@
 
 import os
 import yaml
+from pathlib import Path
 import numpy as np
 import pytraj as pt
-from src.al_utils import check_dir_exists, check_file_exists
+from src.al_utils import check_dir_exists, check_file_exists, get_last_round
 import h5py
 import random
 
@@ -77,7 +78,8 @@ check_file_exists(train_data_file, "training dataset")
 
 
 # get top file
-src_folder = "src/dyn"
+script_dir = Path(__file__).parent.resolve()
+src_folder = script_dir / "src" / "dyn"
 top_file = os.path.join(src_folder, "LUT_new.parm7")
 check_file_exists(top_file, "file")
 
