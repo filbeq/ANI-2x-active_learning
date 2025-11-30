@@ -168,6 +168,7 @@ class ActiveLearning:
             )
 
         if wait_train:
+            time.sleep(60)
             while self._are_calcs_running("al_train"):
                 print("Train calcs are still running. Check in 60 sec...")
                 time.sleep(60)
@@ -181,6 +182,7 @@ class ActiveLearning:
             )
 
         if wait_test:
+            time.sleep(60)
             while self._are_calcs_running("al_test"):
                 print("Test calcs are still running. Check in 60 sec...")
                 time.sleep(60)
