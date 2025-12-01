@@ -49,7 +49,7 @@ with open("config.yaml", "r") as f:
     cfg = yaml.safe_load(f)
 
 stock_data = cfg["source_data"]["stock"]
-prev_name = cfg["source_data"]["prev_name"]
+molname = cfg["source_data"]["molname"]
 seed_list = cfg["training_seeds"]
 topfile = cfg["source_data"]["topfile"]
 
@@ -71,7 +71,7 @@ else:
     print(f"Round {round_idx}: loading expanded training data")
     prev_round = f"round_{round_idx-1}"
     train_data_path = os.path.join(prev_round, "calcs")
-    train_data_file = os.path.join(train_data_path, prev_name)
+    train_data_file = os.path.join(train_data_path, f"{molname}_train.h5")
 
 
 # Check dataset existence

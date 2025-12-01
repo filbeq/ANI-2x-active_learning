@@ -120,7 +120,6 @@ if __name__ == "__main__":
         cfg = yaml.safe_load(f)
 
     stock_data = cfg["source_data"]["stock"]
-    prev_name = cfg["source_data"]["prev_name"]
     molname = cfg["source_data"]["molname"]
     debug = cfg.get("settings", {}).get("debug", False)
 
@@ -186,7 +185,7 @@ if __name__ == "__main__":
         prev_round = round_idx - 1
         prev_round_calcs = f"round_{prev_round}/calcs"
         check_dir_exists(prev_round_calcs, "Folder")
-        stock_dataset = os.path.join(prev_round_calcs, prev_name)
+        stock_dataset = os.path.join(prev_round_calcs, f"{molname}_train.h5")
         print(f"Stock dataset chosen: from previous round ({stock_dataset})")
     else:
         stock_dataset = stock_data

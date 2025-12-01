@@ -25,7 +25,7 @@ with open("config.yaml", "r") as f:
 train_params = cfg["training"]
 seed_list = cfg["training_seeds"]
 stock_data = cfg["source_data"]["stock"]
-prev_name = cfg["source_data"]["prev_name"]
+molname = cfg["source_data"]["molname"]
 for key in ["initial_lr", "target_lr", "min_lr"]:
     train_params[key] = float(train_params[key])
 
@@ -63,7 +63,7 @@ else:
     calc_dir = os.path.join(prev_round, "calcs")
     check_dir_exists(calc_dir, "previous round calcs folder")
 
-    train_data = os.path.join(calc_dir, prev_name)
+    train_data = os.path.join(calc_dir, f"{molname}_train.h5")
 
 
 # Check dataset existence

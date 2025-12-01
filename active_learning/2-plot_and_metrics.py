@@ -32,7 +32,7 @@ with open("config.yaml", "r") as f:
 
 stock_data = cfg["source_data"]["stock"]
 t_data = cfg["source_data"]["test"]
-prev_name = cfg["source_data"]["prev_name"]
+molname = cfg["source_data"]["molname"]
 N_train = cfg["sample_points"]["N_train"]
 seed_list = cfg["training_seeds"]
 debug = cfg.get("settings", {}).get("debug", False)
@@ -54,7 +54,7 @@ if round_idx == 0:
 else:
     prev_round_calcs = f"round_{round_idx-1}/calcs"
     check_dir_exists(prev_round_calcs, "Folder")
-    train_data = os.path.join(prev_round_calcs, prev_name)
+    train_data = os.path.join(prev_round_calcs, f"{molname}_train.h5")
 
 test_data = t_data
 
