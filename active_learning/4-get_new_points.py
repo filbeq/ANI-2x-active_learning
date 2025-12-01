@@ -22,6 +22,7 @@ with open("config.yaml", "r") as f:
 N_train_candidates = cfg["sample_points"]["N_train_candidates"]
 N_test = cfg["sample_points"]["N_test"]
 molname = cfg["source_data"]["molname"]
+topfile = cfg["source_data"]["topfile"]
 
 
 # Find the last round folder
@@ -40,10 +41,10 @@ dyn_path = os.path.join(ROUND_FOLDER, "dyn")
 check_dir_exists(dyn_path, "dynamics folder")
 
 traj_file = os.path.join(dyn_path, "prod.nc")
-top_file = os.path.join(dyn_path, "LUT_new.parm7")
+top_file = os.path.join(dyn_path, f"{topfile}.parm7")
 
 check_file_exists(traj_file, "Amber trajectory (prod.nc)")
-check_file_exists(top_file, "Amber topology (LUT_new.parm7)")
+check_file_exists(top_file, f"Amber topology ({topfile}.parm7)")
 print(f"[OK] Found trajectory and topology in {dyn_path}")
 
 

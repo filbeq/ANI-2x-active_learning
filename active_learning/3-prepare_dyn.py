@@ -22,6 +22,7 @@ with open("config.yaml", "r") as f:
     cfg = yaml.safe_load(f)
 
 molname = cfg["source_data"]["molname"]
+specfile = cfg["source_data"]["specfile"]
 
 
 # Find the last round folder
@@ -79,7 +80,7 @@ try:
 except Exception as e:
     sys.exit(f"[ERROR] Failed to load model parameters: {e}")
 
-species_file = os.path.join(DYN_FOLDER, "species_lut.pt")
+species_file = os.path.join(DYN_FOLDER, f"{specfile}.pt")
 check_file_exists(species_file, "file")
 species = torch.load(species_file).to(device)
 

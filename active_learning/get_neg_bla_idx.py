@@ -51,6 +51,7 @@ with open("config.yaml", "r") as f:
 stock_data = cfg["source_data"]["stock"]
 prev_name = cfg["source_data"]["prev_name"]
 seed_list = cfg["training_seeds"]
+topfile = cfg["source_data"]["topfile"]
 
 
 # Find the last round folder
@@ -80,7 +81,7 @@ check_file_exists(train_data_file, "training dataset")
 # get top file
 script_dir = Path(__file__).parent.resolve()
 src_folder = script_dir / "src" / "dyn"
-top_file = os.path.join(src_folder, "LUT_new.parm7")
+top_file = os.path.join(src_folder, f"{topfile}.parm7")
 check_file_exists(top_file, "file")
 
 # Get latest train_dataset

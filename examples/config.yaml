@@ -3,6 +3,8 @@ source_data:
   stock: "/home/f.becuzzi/ML_Lutein/train_ground_state/MD_new/torchani/dataset/lutein_train_wB97x_float32.h5"
   test: "/home/f.becuzzi/ML_Lutein/train_ground_state/MD_new/torchani/dataset/lutein_test_wB97x_float32.h5"
   molname: "lutein"
+  topfile: "LUT_new"
+  specfile: "species_lut"
 
 # ML-server configuration
 ML_server:
