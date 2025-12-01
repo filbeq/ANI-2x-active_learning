@@ -9,11 +9,19 @@
 
 import os
 import sys
+import yaml
 import shutil
 from pathlib import Path
 import torch
 from src.al_utils import check_dir_exists, check_file_exists, get_last_round
 from src.exec_logger import log_script_start, log_script_end
+
+
+# Load yaml config:
+with open("config.yaml", "r") as f:
+    cfg = yaml.safe_load(f)
+
+molname = cfg["source_data"]["molname"]
 
 
 # Find the last round folder
@@ -44,14 +52,14 @@ shutil.copytree(src_folder, DYN_FOLDER, dirs_exist_ok=True)
 # Copying starting geometry (if not first round)
 if round_idx != 0:
     prev_round = f"round_{round_idx-1}"
-    mol2_src = os.path.join(prev_round, "sampled_points", "lutein.mol2")
-    rst_src = os.path.join(prev_round, "sampled_points", "lutein.rst")
-    check_file_exists(mol2_src, "starting geometry lutein.mol2")
-    check_file_exists(rst_src, "starting restart lutein.rst")
+    mol2_src = os.path.join(prev_round, "sampled_points", f"{molname}.mol2")
+    rst_src = os.path.join(prev_round, "sampled_points", f"{molname}.rst")
+    check_file_exists(mol2_src, f"starting geometry {molname}.mol2")
+    check_file_exists(rst_src, f"starting restart {molname}.rst")
 
     print("Copying start geom from existing pool...")
-    shutil.copy2(mol2_src, os.path.join(DYN_FOLDER, "lutein.mol2"))
-    shutil.copy2(rst_src, os.path.join(DYN_FOLDER, "lutein.rst"))
+    shutil.copy2(mol2_src, os.path.join(DYN_FOLDER, f"{molname}.mol2"))
+    shutil.copy2(rst_src, os.path.join(DYN_FOLDER, f"{molname}.rst"))
 
 
 # Prepare model packaging
