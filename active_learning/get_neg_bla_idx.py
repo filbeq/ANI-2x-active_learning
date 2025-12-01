@@ -85,8 +85,7 @@ check_file_exists(top_file, "file")
 
 # Get latest train_dataset
 with h5py.File(train_data_file, "r") as train_file:
-    mol_name = "lutein_train"
-    mol = train_file[mol_name]
+    mol = train_file[list(f.keys())[0]]
     coords_tr_val = mol["coordinates"][:]
 
 seed = seed_list[0]
