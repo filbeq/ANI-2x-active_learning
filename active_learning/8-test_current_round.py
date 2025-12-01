@@ -28,6 +28,7 @@ import numpy as np
 with open("config.yaml", "r") as f:
     cfg = yaml.safe_load(f)
 
+molname = cfg["source_data"]["molname"]
 debug = cfg.get("settings", {}).get("debug", False)
 
 
@@ -44,7 +45,7 @@ print(f"Latest round: {round_idx}")
 
 # Required paths
 params_path = os.path.join(ROUND_FOLDER, "qbc_results/params")
-test_data = os.path.join(ROUND_FOLDER, "calcs/lutein_test.h5")
+test_data = os.path.join(ROUND_FOLDER, f"calcs/{molname}_test.h5")
 plot_folder = os.path.join(ROUND_FOLDER, "qbc_results")
 
 
@@ -62,16 +63,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 # Load test data
 print(f"Loading test point of current round from {test_data} ...")
 with h5py.File(test_data, "r") as f:
-    if "lutein_train" in f:
-        mol_test = f["lutein_train"]
-        print(
-            "Warning: using group 'lutein_train' inside lutein_test.h5 (known naming issue)."
-        )
-    elif "lutein_test" in f:
-        mol_test = f["lutein_test"]
-    else:
-        raise KeyError("No valid dataset group found in lutein_test.h5")
-
+    mol_test = f[list(f.keys())[0]]
     coords_test = mol_test["coordinates"][:]
     atomic_numbers_test = mol_test["atomic_numbers"][:]
     energies_test = mol_test["energies"][:]  # hartree
