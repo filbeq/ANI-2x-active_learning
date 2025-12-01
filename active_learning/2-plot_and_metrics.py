@@ -92,7 +92,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 seed = seed_list[0]
 
 with h5py.File(train_data, "r") as f:
-    mol_tr_val = f["lutein_train"]
+    mol_tr_val = f[list(f.keys())[0]]
     coords_tr_val = mol_tr_val["coordinates"][:]
     atomic_numbers_tr_val = mol_tr_val["atomic_numbers"][:]
     energies_tr_val = mol_tr_val["energies"][:]
@@ -100,7 +100,7 @@ with h5py.File(train_data, "r") as f:
     species_tr_val = mol_tr_val["species"][:]
 
 with h5py.File(test_data, "r") as f:
-    mol_test = f["lutein_test"]
+    mol_test = f[list(f.keys())[0]]
     coords_test = mol_test["coordinates"][:]
     atomic_numbers_test = mol_test["atomic_numbers"][:]
     energies_test = mol_test["energies"][:]
@@ -118,7 +118,7 @@ torch.cuda.manual_seed_all(seed)
 # Build the list to identify the corresponding round
 stock_train_data = stock_data
 with h5py.File(stock_train_data, "r") as f:
-    stock_trval = f["lutein_train"]
+    stock_trval = f[list(f.keys())[0]]
     coords_stock = stock_trval["coordinates"][:]
 
 base = coords_stock.shape[0]
@@ -232,7 +232,7 @@ print(f"Saving scatterplot in {plot_folder} ...")
 
 print("--> Energy ...")
 if round_idx == 0:
-    neg_bla_idx_path = "/home/f.becuzzi/ML_Lutein/train_ground_state/MD_new/torchani/dataset/negative_bla_idx.npy"
+    neg_bla_idx_path = os.path.join(os.path.dirname(stock_data), "negative_bla_idx.npy")
 else:
     neg_bla_idx_path = f"round_{round_idx-1}/calcs/negative_bla_idx.npy"
 
