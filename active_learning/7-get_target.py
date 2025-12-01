@@ -59,48 +59,56 @@ def extract_forces(melfile_path):
     return np.asarray(forces)
 
 
-def merge_to_h5(coords, energies, forces, stock_dataset, out_path, merge=True):
+def merge_h5(coords, energies, forces, stock_dataset, out_path):
     """Merge new data (in kcal/mol) into existing .h5 dataset (in Hartree)"""
 
     check_file_exists(stock_dataset, "stock dataset")
 
     with h5py.File(stock_dataset, "r") as f_in:
-        mol_name = list(f_in.keys())[0]
-        mol_in = f_in[mol_name]
+        group_name = list(f_in.keys())[0]
+        mol_in = f_in[group_name]
 
         atomic_numbers = mol_in["atomic_numbers"][:]
         species = mol_in["species"][:]
+        coords_old = mol_in["coordinates"][:]
+        energies_old = mol_in["energies"][:]
+        forces_old = mol_in["forces"][:]
 
-        if merge:
-            coords_old = mol_in["coordinates"][:]
-            energies_old = mol_in["energies"][:]
-            forces_old = mol_in["forces"][:]
-
-            coords_all = np.concatenate([coords_old, coords], axis=0).astype(np.float32)
-            energies_all = np.concatenate(
-                [energies_old, energies / h2kcalmol], axis=0
-            ).astype(np.float32)
-            forces_all = np.concatenate(
-                [forces_old, forces / h2kcalmol], axis=0
-            ).astype(np.float32)
-        else:
-            coords_all = coords.astype(np.float32)
-            energies_all = energies / h2kcalmol
-            forces_all = (forces / h2kcalmol).astype(np.float32)
+    coords_all = np.concatenate([coords_old, coords], axis=0).astype(np.float32)
+    energies_all = np.concatenate(
+        [energies_old, energies / h2kcalmol], axis=0
+    ).astype(np.float32)
+    forces_all = np.concatenate(
+        [forces_old, forces / h2kcalmol], axis=0
+    ).astype(np.float32)
 
     with h5py.File(out_path, "w") as f_out:
-        mol_out = f_out.create_group(mol_name)
+        mol_out = f_out.create_group(group_name)
         mol_out.create_dataset("coordinates", data=coords_all)
         mol_out.create_dataset("energies", data=energies_all)
         mol_out.create_dataset("forces", data=forces_all)
         mol_out.create_dataset("atomic_numbers", data=atomic_numbers)
         mol_out.create_dataset("species", data=species)
 
-    mode = "merged" if merge else "created"
-    print(
-        f"H5 file {mode} saved in: {out_path} (coordinates shape: {coords_all.shape})"
-    )
+    print(f"H5 file saved in: {out_path} (coordinates shape: {coords_all.shape})")
 
+
+def create_h5(coords, energies, forces, atnums, species, group_name, out_path):
+    """Create a new h5 dataset (energies in kcal/mol → Hartree)."""
+
+    coords = coords.astype(np.float32)
+    energies = (energies / h2kcalmol).astype(np.float32)
+    forces = (forces / h2kcalmol).astype(np.float32)
+
+    with h5py.File(out_path, "w") as f_out:
+        mol_out = f_out.create_group(group_name)
+        mol_out.create_dataset("coordinates", data=coords)
+        mol_out.create_dataset("energies", data=energies)
+        mol_out.create_dataset("forces", data=forces)
+        mol_out.create_dataset("atomic_numbers", data=atnums)
+        mol_out.create_dataset("species", data=species)
+
+    print(f"H5 file saved in: {out_path} (coordinates shape: {coords.shape})")
 
 ############################################################
 
@@ -191,22 +199,28 @@ if __name__ == "__main__":
     # Perform merge
     # ACHTUNG! The stock dataset has energies in hartree and forces in hartree/A
     #          So we need to convert new energies and forces back to hartree and hartree/A
-    merge_to_h5(
+    # Expand training set
+    merge_h5(
         coords=train_coords,
-        energies=train_energies,  # kcal/mol
-        forces=train_forces,  # kcal/(mol*A)
+        energies=train_energies,      # kcal/mol
+        forces=train_forces,          # kcal/(mol*A)
         stock_dataset=stock_dataset,  # energies are in hartree, forces in hartree/A
-        out_path=out_new_train,
-        merge=True,
+        out_path=out_new_train
     )
-
-    merge_to_h5(
+    # Create h5 temp test
+    with h5py.File(stock_dataset, "r") as f_in:
+        mol_in = f_in[list(f_in.keys())[0]]
+        atnums = mol_in["atomic_numbers"][:]
+        species = mol_in["species"][:]
+    mol_name=f"{molname}_test"
+    create_h5(
         coords=test_coords,
         energies=test_energies,
         forces=test_forces,
-        stock_dataset=stock_dataset,
+        atnums=atnums,
+        species=species,
+        group_name=mol_name,
         out_path=out_new_test,
-        merge=False,
     )
 
     print("DONE.")
