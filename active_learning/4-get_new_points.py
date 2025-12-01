@@ -21,6 +21,7 @@ with open("config.yaml", "r") as f:
 
 N_train_candidates = cfg["sample_points"]["N_train_candidates"]
 N_test = cfg["sample_points"]["N_test"]
+molname = cfg["source_data"]["molname"]
 
 
 # Find the last round folder
@@ -109,7 +110,7 @@ top = pt.load_topology(top_file)
 coords_new_geom = pool_coords[0]
 traj = pt.Trajectory(xyz=np.array([coords_new_geom]), top=top)
 
-geom_filename = f"{new_points_dir}/lutein"
+geom_filename = f"{new_points_dir}/{molname}"
 pt.write_traj(f"{geom_filename}.mol2", traj, overwrite=True)
 pt.write_traj(f"{geom_filename}.rst", traj, overwrite=True)
 
