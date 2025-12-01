@@ -113,6 +113,7 @@ if __name__ == "__main__":
 
     stock_data = cfg["source_data"]["stock"]
     prev_name = cfg["source_data"]["prev_name"]
+    molname = cfg["source_data"]["molname"]
     debug = cfg.get("settings", {}).get("debug", False)
 
     # Find the last round folder
@@ -184,8 +185,8 @@ if __name__ == "__main__":
         print(f"Stock dataset chosen: stock ({stock_dataset})")
 
     # Declare new out paths
-    out_new_train = os.path.join(calc_dir, "lutein_train.h5")
-    out_new_test = os.path.join(calc_dir, "lutein_test.h5")
+    out_new_train = os.path.join(calc_dir, f"{molname}_train.h5")
+    out_new_test = os.path.join(calc_dir, f"{molname}_test.h5")
 
     # Perform merge
     # ACHTUNG! The stock dataset has energies in hartree and forces in hartree/A
