@@ -10,8 +10,6 @@ def energy_scatter(
         pred_train=None, 
         pred_test=None,
         labels_train=None,
-        neg_bla_idx_train=None,
-        only_neg_bla=False,
         save_path=''
         ):
     
@@ -72,11 +70,6 @@ def energy_scatter(
                         color = cmap(0.0)
                     else:
                         color = cmap(lbl / (n_rounds - 1))
-                    
-                    if only_neg_bla == True:
-                        alpha=0.02
-                    else:
-                        alpha=0.7
 
                     ax.scatter(
                             x[mask], y[mask], 
@@ -86,18 +79,6 @@ def energy_scatter(
                             label=f'Round {int(lbl)}',
                             rasterized=True
                             )
-                    if neg_bla_idx_train is not None:
-                        idx=neg_bla_idx_train
-                        idx=idx[np.isin(idx, np.where(mask)[0])]
-                        if len(idx) > 0:
-                            ax.scatter(
-                                    x[idx],y[idx],
-                                    alpha=1.0,s=30,
-                                    color=color,
-                                    edgecolor='black', lw=1.5,
-                                    label=f'Round {int(lbl)} (neg. bla)',
-                                    rasterized=True
-                                    )
                     
                 ax.legend(loc='upper right',fontsize=7)
             else:
