@@ -53,7 +53,8 @@ class ActiveLearning:
         if extra_args:
             cmd += extra_args
 
-        print(f"Running step {step_name}: {cmd}")
+        print(f"Running step {step_name}")
+        print(cmd[0])
         subprocess.run(cmd, cwd=self.workdir, check=True)
 
 

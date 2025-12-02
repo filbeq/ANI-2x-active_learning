@@ -123,3 +123,4 @@ for i in range(len(neg_idx_original)):
 save_path = os.path.join(train_data_path, "negative_bla_idx.npy")
 np.save(save_path, neg_idx_original)
 print(f"Negative bla idx saved in {save_path}")
+print("\n***********************************************\n")

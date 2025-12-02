@@ -337,3 +337,4 @@ learning_curve(
 
 # Log script end
 log_script_end(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
+print("\n***********************************************\n")
