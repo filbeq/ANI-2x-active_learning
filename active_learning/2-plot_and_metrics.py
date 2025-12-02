@@ -9,7 +9,6 @@
 import os
 import yaml
 import numpy as np
-import matplotlib.pyplot as plt
 from src.al_utils import ComputeMetrics, EvaluateWithEnsemble, get_last_round
 from src.plot_utils import (
     energy_scatter,

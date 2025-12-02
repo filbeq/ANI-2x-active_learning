@@ -19,8 +19,6 @@ import sys
 sys.path.append("/home/f.becuzzi/molecolab_tools/meltools/src/")
 sys.path.append("/home/f.becuzzi/molecolab_tools/qmip1/src/")
 import mel_utils as mu
-from gauopen import QCMatEl as qcm
-from gauopen import QCOpMat as qco
 
 
 def extract_forces(melfile_path):
