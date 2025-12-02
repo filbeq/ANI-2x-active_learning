@@ -83,8 +83,6 @@ if os.path.exists(output_file):
 np.save(output_file, new_training_points)
 print(f"New training points saved in {new_points_dir}")
 
-print("DONE.")
-
 
 # Log script end
 log_script_end(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)

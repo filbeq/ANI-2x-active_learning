@@ -145,7 +145,6 @@ if __name__ == "__main__":
         out_path=out_new_test,
     )
 
-    print("DONE.")
 
     # Log script end
     log_script_end(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)

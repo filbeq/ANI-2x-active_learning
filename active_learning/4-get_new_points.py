@@ -141,8 +141,6 @@ np.save(f"{new_points_dir}/pool_coords.npy", pool_coords)
 np.save(f"{new_points_dir}/pool_idx.npy", pool_idx)
 print(f"All saved in {new_points_dir}")
 
-print("DONE.")
-
 
 # Log script end
 log_script_end(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)

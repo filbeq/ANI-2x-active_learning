@@ -80,7 +80,6 @@ QbcFinetuning(
     device=device,
     round_folder=ROUND_FOLDER,
 )
-print("DONE.")
 
 
 # Log script end

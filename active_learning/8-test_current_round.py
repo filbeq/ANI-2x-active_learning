@@ -144,8 +144,6 @@ plot_forces_H(
     os.path.join(plot_folder, "forces_H_temptest"),
 )
 
-print("DONE.")
-
 
 # Log script end
 log_script_end(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)

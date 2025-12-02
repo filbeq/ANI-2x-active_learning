@@ -103,8 +103,6 @@ except Exception as e:
 
 print(f"[OK] Model saved to: {server_model_path}")
 
-print("DONE.")
-
 
 # Log script end
 log_script_end(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)

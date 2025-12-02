@@ -98,7 +98,6 @@ if __name__ == "__main__":
     shutil.copy2(submit_path, test_calc_dir)
     print("Input files prepared. Please launch the calculations in the calcs folder.")
 
-    print("DONE.")
 
     # Log script end
     log_script_end(script_name=os.path.basename(__file__), round_folder=ROUND_FOLDER)
