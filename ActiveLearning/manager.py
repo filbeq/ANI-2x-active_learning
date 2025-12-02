@@ -107,7 +107,7 @@ class ActiveLearning:
         self._run_step("1")
 
         if plot:
-            self._run_step("get_neg_bla_idx")
+            self._run_step("filter")
             self._run_step("2")
 
 
