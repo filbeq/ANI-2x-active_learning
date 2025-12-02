@@ -12,37 +12,15 @@ import numpy as np
 from tqdm import tqdm
 
 from src.refine_utils import h2kcalmol, bohr2ang
-from src.al_utils import check_dir_exists, check_file_exists, get_last_round
+from src.al_utils import check_dir_exists, check_file_exists, get_last_round, extract_energy, merge_h5, create_h5
 from src.exec_logger import log_script_start, log_script_end
 
 import sys
-
 sys.path.append("/home/f.becuzzi/molecolab_tools/meltools/src/")
 sys.path.append("/home/f.becuzzi/molecolab_tools/qmip1/src/")
-
 import mel_utils as mu
 from gauopen import QCMatEl as qcm
 from gauopen import QCOpMat as qco
-
-
-def extract_energy(logfile_path):
-    """Extract SCF energies (in kcal/mol) from Gaussian .log files"""
-
-    energies = []
-    log_files = sorted([f for f in os.listdir(logfile_path) if f.endswith(".log")])
-    for filename in tqdm(log_files, desc="Energy"):
-        full_path = os.path.join(logfile_path, filename)
-        with open(full_path, "r") as f:
-            for line in f:
-                if "SCF Done:  E(RwB97X) =" in line:
-                    parts = line.split()
-                    idx = parts.index("=") + 1
-                    energy = float(parts[idx]) * h2kcalmol
-                    energies.append(energy)
-
-    energies = np.asarray(energies)
-
-    return energies
 
 
 def extract_forces(melfile_path):
@@ -58,59 +36,6 @@ def extract_forces(melfile_path):
 
     return np.asarray(forces)
 
-
-def merge_h5(coords, energies, forces, stock_dataset, out_path):
-    """Merge new data (in kcal/mol) into existing .h5 dataset (in Hartree)"""
-
-    check_file_exists(stock_dataset, "stock dataset")
-
-    with h5py.File(stock_dataset, "r") as f_in:
-        group_name = list(f_in.keys())[0]
-        mol_in = f_in[group_name]
-
-        atomic_numbers = mol_in["atomic_numbers"][:]
-        species = mol_in["species"][:]
-        coords_old = mol_in["coordinates"][:]
-        energies_old = mol_in["energies"][:]
-        forces_old = mol_in["forces"][:]
-
-    coords_all = np.concatenate([coords_old, coords], axis=0).astype(np.float32)
-    energies_all = np.concatenate(
-        [energies_old, energies / h2kcalmol], axis=0
-    ).astype(np.float32)
-    forces_all = np.concatenate(
-        [forces_old, forces / h2kcalmol], axis=0
-    ).astype(np.float32)
-
-    with h5py.File(out_path, "w") as f_out:
-        mol_out = f_out.create_group(group_name)
-        mol_out.create_dataset("coordinates", data=coords_all)
-        mol_out.create_dataset("energies", data=energies_all)
-        mol_out.create_dataset("forces", data=forces_all)
-        mol_out.create_dataset("atomic_numbers", data=atomic_numbers)
-        mol_out.create_dataset("species", data=species)
-
-    print(f"H5 file saved in: {out_path} (coordinates shape: {coords_all.shape})")
-
-
-def create_h5(coords, energies, forces, atnums, species, group_name, out_path):
-    """Create a new h5 dataset (energies in kcal/mol → Hartree)."""
-
-    coords = coords.astype(np.float32)
-    energies = (energies / h2kcalmol).astype(np.float32)
-    forces = (forces / h2kcalmol).astype(np.float32)
-
-    with h5py.File(out_path, "w") as f_out:
-        mol_out = f_out.create_group(group_name)
-        mol_out.create_dataset("coordinates", data=coords)
-        mol_out.create_dataset("energies", data=energies)
-        mol_out.create_dataset("forces", data=forces)
-        mol_out.create_dataset("atomic_numbers", data=atnums)
-        mol_out.create_dataset("species", data=species)
-
-    print(f"H5 file saved in: {out_path} (coordinates shape: {coords.shape})")
-
-############################################################
 
 
 if __name__ == "__main__":

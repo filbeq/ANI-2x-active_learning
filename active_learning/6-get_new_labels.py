@@ -10,24 +10,10 @@ import os
 import numpy as np
 from pathlib import Path
 import shutil
-from src.al_utils import check_dir_exists, check_file_exists, get_last_round
+from src.al_utils import check_dir_exists, check_file_exists, get_last_round, write_com
 from src.exec_logger import log_script_start, log_script_end
 
 ztosymb = {1: "H", 6: "C", 7: "N", 8: "O", 16: "S"}
-
-
-# Function that create the .com files
-def write_com(filename, coords, symbols, route_lines):
-    with open(filename, "w") as f:
-        # write route section
-        f.writelines(route_lines)
-        # Write coordinates
-        for sym, xyz in zip(symbols, coords):
-            f.write(f"{sym}   {xyz[0]:.6f}   {xyz[1]:.6f}   {xyz[2]:.6f}\n")
-        f.write("\n")
-        mel_path = os.path.abspath(filename).replace(".com", ".mel")
-        f.write(f"{mel_path}\n")
-        f.write("\n")
 
 
 if __name__ == "__main__":
