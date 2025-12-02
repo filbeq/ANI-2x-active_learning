@@ -9,7 +9,7 @@
 import os
 import yaml
 import numpy as np
-from src.al_utils import ComputeMetrics, EvaluateWithEnsemble, get_last_round
+from src.al_utils import ComputeMetrics, EvaluateWithEnsemble, get_last_round, build_labels
 from src.plot_utils import (
     energy_scatter,
     learning_curve,
@@ -123,11 +123,7 @@ with h5py.File(stock_train_data, "r") as f:
 base = coords_stock.shape[0]
 chunk = N_train
 
-labels = []
-labels.extend([0] * base)
-for r in range(round_idx):
-    labels.extend([r + 1] * chunk)
-labels = np.array(labels)
+labels = build_labels(dim_stock=base, dim_rnd=chunk, n_rnd=round_idx)
 
 N = len(coords_tr_val)
 perm = torch.randperm(N).numpy()
@@ -244,21 +240,9 @@ energy_scatter(
     target_train=energies_train * h2kcalmol,
     pred_train=mean_e_train * h2kcalmol,
     labels_train=labels_train,
-    neg_bla_idx_train=neg_bla_idx_train_local,
     target_test=energies_test * h2kcalmol,
     pred_test=mean_e_test * h2kcalmol,
     save_path=os.path.join(plot_folder, "train_energy_scatter"),
-)
-
-energy_scatter(
-    target_train=energies_train * h2kcalmol,
-    pred_train=mean_e_train * h2kcalmol,
-    labels_train=labels_train,
-    neg_bla_idx_train=neg_bla_idx_train_local,
-    only_neg_bla=True,
-    target_test=energies_test * h2kcalmol,
-    pred_test=mean_e_test * h2kcalmol,
-    save_path=os.path.join(plot_folder, "train_energy_scatter-negbla"),
 )
 
 print("--> Forces CO ...")
