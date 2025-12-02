@@ -593,3 +593,12 @@ def create_h5(coords, energies, forces, atnums, species, group_name, out_path):
         mol_out.create_dataset("species", data=species)
 
     print(f"H5 file saved in: {out_path} (coordinates shape: {coords.shape})")
+
+
+def build_labels(dim_stock, dim_rnd, n_rnd):
+    labels=[]
+    labels.extend([0] * dim_stock)
+    for r in range(n_rnd):
+        labels.extend([r+1]*dim_rnd)
+    labels = np.asarray(labels)
+    return labels
