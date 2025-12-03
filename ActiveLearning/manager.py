@@ -107,7 +107,6 @@ class ActiveLearning:
         self._run_step("1")
 
         if plot:
-            self._run_step("filter")
             self._run_step("2")
 
 
