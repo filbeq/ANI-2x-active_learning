@@ -10,6 +10,7 @@ def energy_scatter(
         pred_train=None, 
         pred_test=None,
         labels_train=None,
+        highlight_mask=None,
         save_path=''
         ):
     
@@ -64,22 +65,35 @@ def energy_scatter(
                 unique_lbl = np.unique(labels_train)
                 n_rounds = len(unique_lbl)
                 for lbl in unique_lbl:
-                    mask = labels_train == lbl
+                    mask_lbl = labels_train == lbl
                     
                     if n_rounds == 1:
                         color = cmap(0.0)
                     else:
                         color = cmap(lbl / (n_rounds - 1))
 
-                    ax.scatter(
-                            x[mask], y[mask], 
-                            alpha=alpha, s=30, 
+                    if highlight_mask is not None:
+                        filt_mask = mask_lbl & highlight_mask
+                        not_filt_mask = mask_lbl & (~highlight_mask)
+
+                        ax.scatter(
+                            x[filt_mask], y[filt_mask], 
+                            alpha=1.0, s=30, 
+                            color=color, 
+                            edgecolor='k', linewidth=1.5, 
+                            label=f'Round {int(lbl)} (filtered)',
+                            rasterized=True
+                        )
+
+                        ax.scatter(
+                            x[not_filt_mask], y[not_filt_mask], 
+                            alpha=0.7, s=30, 
                             color=color, 
                             edgecolor='k', linewidth=0.3, 
                             label=f'Round {int(lbl)}',
                             rasterized=True
-                            )
-                    
+                        )
+
                 ax.legend(loc='upper right',fontsize=7)
             else:
                 ax.scatter(
@@ -122,6 +136,7 @@ def energy_scatter(
                  )
     
     plt.savefig(f'{save_path}.pdf')
+    plt.close(fig)
 
 def learning_curve(rmse_train, rmse_test, udm, save_path):
     
