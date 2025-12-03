@@ -4,6 +4,7 @@ import pytraj as pt
 
 def compute_bla(coordinates, topology):
 
+
     def traj_bla(traj, single_bonds, double_bonds):
         sb_dist = pt.distance(traj, single_bonds)
         db_dist = pt.distance(traj, double_bonds)
@@ -11,7 +12,8 @@ def compute_bla(coordinates, topology):
         db_mean = np.mean(db_dist, axis=0)
         bla = sb_mean - db_mean
         return bla
-
+    
+    coordinates = np.asarray(coordinates, dtype=np.float64)
 
     # Useful masks
     s_bonds_lut = [

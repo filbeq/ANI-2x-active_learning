@@ -168,7 +168,7 @@ atomic_numbers_train = atomic_numbers_tr_val
 labels_train = labels[train_idx]
 
 if filter_enabled:
-    prop_values = compute_property(coords_tr_val, top_file)
+    prop_values = compute_property(coords_tr_val, str(top_file))
     mask = apply_rule(prop_values)
     mask_train = mask[train_idx]
 
@@ -259,16 +259,6 @@ print(
 print(f"Saving scatterplot in {plot_folder} ...")
 
 print("--> Energy ...")
-if round_idx == 0:
-    neg_bla_idx_path = os.path.join(os.path.dirname(stock_data), "negative_bla_idx.npy")
-else:
-    neg_bla_idx_path = f"round_{round_idx-1}/calcs/negative_bla_idx.npy"
-
-check_file_exists(neg_bla_idx_path, "file")
-
-neg_bla_idx_train = np.load(neg_bla_idx_path)
-neg_bla_idx_train_local = np.where(np.isin(train_idx, neg_bla_idx_train))[0]
-
 energy_scatter(
     target_train=energies_train * h2kcalmol,
     pred_train=mean_e_train * h2kcalmol,
