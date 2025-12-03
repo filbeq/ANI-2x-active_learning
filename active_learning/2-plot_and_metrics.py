@@ -9,6 +9,7 @@
 import os
 import yaml
 import numpy as np
+from pathlib import Path
 from src.al_utils import ComputeMetrics, EvaluateWithEnsemble, get_last_round, build_labels
 from src.plot_utils import (
     energy_scatter,
@@ -23,6 +24,7 @@ from src.exec_logger import log_script_start, log_script_end
 import torch
 import h5py
 import random
+import importlib
 
 
 # Load yaml config:
@@ -35,6 +37,31 @@ molname = cfg["source_data"]["molname"]
 N_train = cfg["sample_points"]["N_train"]
 seed_list = cfg["training_seeds"]
 debug = cfg.get("settings", {}).get("debug", False)
+
+
+# Prepare filter function
+f_cfg = cfg.get("filter",{})
+filter_enabled = f_cfg.get("enabled", False)
+if filter_enabled:
+    property_name = f_cfg["property"]
+    rule_name = f_cfg["rule"]
+
+    property_func = f"compute_{property_name}"
+    properties_mod = importlib.import_module("src.molecular_properties")
+    filters_mod = importlib.import_module("src.filters")
+
+    compute_property = getattr(properties_mod, property_func)
+    apply_rule = getattr(filters_mod, rule_name)
+
+    print(f"Loaded property function: {property_func}")
+    print(f"Loaded filter rule: {rule_name}")
+
+    # get topology
+    topfile = cfg["source_data"]["topfile"]
+    project_root = Path(__file__).parent
+    src_folder = project_root / "src" / "dyn"
+    top_file = src_folder / f"{topfile}.parm7"
+
 
 # Find the last round folder
 round_idx = get_last_round(".")
@@ -140,6 +167,12 @@ atomic_numbers_train = atomic_numbers_tr_val
 
 labels_train = labels[train_idx]
 
+if filter_enabled:
+    prop_values = compute_property(coords_tr_val, str(top_file))
+    mask = apply_rule(prop_values)
+    mask_train = mask[train_idx]
+
+mask_train = mask_train if filter_enabled else None
 
 # prediction on train
 print("Prediction on train set...")
@@ -226,20 +259,11 @@ print(
 print(f"Saving scatterplot in {plot_folder} ...")
 
 print("--> Energy ...")
-if round_idx == 0:
-    neg_bla_idx_path = os.path.join(os.path.dirname(stock_data), "negative_bla_idx.npy")
-else:
-    neg_bla_idx_path = f"round_{round_idx-1}/calcs/negative_bla_idx.npy"
-
-check_file_exists(neg_bla_idx_path, "file")
-
-neg_bla_idx_train = np.load(neg_bla_idx_path)
-neg_bla_idx_train_local = np.where(np.isin(train_idx, neg_bla_idx_train))[0]
-
 energy_scatter(
     target_train=energies_train * h2kcalmol,
     pred_train=mean_e_train * h2kcalmol,
     labels_train=labels_train,
+    highlight_mask=mask_train,
     target_test=energies_test * h2kcalmol,
     pred_test=mean_e_test * h2kcalmol,
     save_path=os.path.join(plot_folder, "train_energy_scatter"),

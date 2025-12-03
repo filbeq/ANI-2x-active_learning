@@ -36,3 +36,9 @@ sample_points:
 # Global flags
 settings:
   debug: false
+
+# Plot settings
+filter:
+  enabled: true
+  property: "bla"
+  rule: "negative"
