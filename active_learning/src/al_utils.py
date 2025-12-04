@@ -100,7 +100,10 @@ def RefineModel(
                     optimizer, 
                     warmup_steps=warmup_steps,
                     initial_lr=initial_lr,
-                    target_lr=target_lr
+                    target_lr=target_lr,
+                    factor=factor,
+                    patience=patience,
+                    min_lr=min_lr
                     )
 
     # Initialise training loop variables
